@@ -42,9 +42,7 @@ services. Section 5.6 describes what is built and what remains.
 
 ## 2. Boot sequence
 
-A CVIT disk image is self-booting on both emulators. Six sectors at the end of the first
-1024-sector platter are reserved from filesystem allocation and hold the kernel and the resident
-extension; sector 0 holds both the filesystem volume header and the bootstrap code.
+A CVIT disk image is self-booting on both emulators. Nine sectors at the end of the first 1024-sector platter are reserved from filesystem allocation — six hold the resident extension and three the kernel; sector 0 holds both the filesystem volume header and the bootstrap code.
 
 1. **Bootstrap.** `BOOT DSK` (SIMH) or `boot dsk` (Dusky) reads sector 0 into page zero and executes the word at `0o377`. The bootstrap (`sd/cvit-boot.asm`, installed at sector-0 offsets `0o200`–`0o377`) reads sectors 1021–1023 into `0o1000`–`0o2377` (kernel plus directory buffer) and sectors 1015–1020 into `0o65000`–`0o67777` (the resident extension — six sectors since the expansion of 2026-11-21; it was three, 1018–1020, as first built).
 2. **Extension probe.** The bootstrap calls the extension at `0o65000` and requires `AC0 = 0o12345` back. The extension (`sd/cvit-extension.asm`) also hosts the directory-enumeration service behind syscall selector 6 (§5.7). Host-assisted Dusky `--console` and `--batch` modes load the same extension — assembled from source and placed at `0o65000`, range-checked against its full span, `0o65000`–`0o67777` — though they still assemble the kernel itself from source rather than booting it from the image.
